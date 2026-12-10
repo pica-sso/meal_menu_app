@@ -43,6 +43,18 @@
 
 
 ## 🖥 서버 실행 방법
+### 환경변수 설정 (처음 한 번만)
+식단 페이지 주소 같은 값은 코드가 아니라 환경변수로 넣습니다.
+```sh
+cp .env.example .env
+```
+그리고 `.env`의 `MEAL_INTRANET_URL`에 사용하는 식단 페이지 기본 주소를 적습니다.
+```sh
+MEAL_INTRANET_URL=https://intranet.example.com
+```
+값이 비어 있으면 서버가 실행 중 `MEAL_INTRANET_URL 환경변수가 설정되지 않았습니다` 안내와 함께 500 응답을 돌려줍니다.
+`.env`는 `.gitignore`에 포함되어 커밋되지 않습니다.
+
 ### Windows 환경
 1. **Python 가상환경 설정 (처음 한 번만 실행)**
     ```sh
@@ -96,7 +108,7 @@
 │   ├── 📜 lunch.ico          # 앱 아이콘
 │
 ├── 📜 server_start.bat       # window에서 server 시작 배치 파일
-├── 📜 .env                   # 환경변수 설정 파일
+├── 📜 .env.example           # 환경변수 예시 파일 (복사해서 .env로 사용)
 ├── 📜 README.md              # 프로젝트 설명 문서
 └── 📜 LICENSE                # 라이선스 정보
 ```

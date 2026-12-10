@@ -2,6 +2,22 @@ import datetime
 import requests
 from bs4 import BeautifulSoup
 
+from config import MEAL_INTRANET_URL
+
+MENU_PATH = "/app/service/carte/view/detail"
+
+
+def build_menu_url(year, week):
+    """식단 페이지 주소를 환경변수(MEAL_INTRANET_URL)로부터 만든다."""
+    base = (MEAL_INTRANET_URL or "").strip().rstrip("/")
+    if not base:
+        raise RuntimeError(
+            "MEAL_INTRANET_URL 환경변수가 설정되지 않았습니다. "
+            ".env.example을 참고해 .env 파일에 식단 페이지 기본 주소를 지정하세요."
+        )
+    return f"{base}{MENU_PATH}?plant=S&year={year}&week={week}"
+
+
 class LunchScraper:
     def __init__(self):
         self.day_list = ['월', '화', '수', '목', '금', '토', '일']
@@ -14,7 +30,7 @@ class LunchScraper:
         today = datetime.datetime.today()
         self.week_day = self.day_list[today.weekday()]
         week_num = today.isocalendar()[1]
-        site_url = f"https://menu.example.com/app/service/carte/view/detail?plant=S&year={today.year}&week={week_num+add_week}"
+        site_url = build_menu_url(today.year, week_num + add_week)
         print(f"site_url : {site_url}")
         return site_url
 

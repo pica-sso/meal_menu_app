@@ -12,3 +12,6 @@ DEBUG_MODE = os.getenv("DEBUG_MODE", "True") == "True"
 # 로깅 설정
 LOG_FILE_PATH = os.getenv("LOG_FILE_PATH", "./logs/server.log")
 
+# 식단 페이지 기본 주소 (예: https://intranet.example.com)
+# 사내 주소는 코드에 넣지 않고 .env 에만 둡니다.
+MEAL_INTRANET_URL = os.getenv("MEAL_INTRANET_URL", "").strip()

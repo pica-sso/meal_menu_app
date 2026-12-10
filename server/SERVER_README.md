@@ -27,6 +27,13 @@ BeautifulSoup을 활용해 웹에서 **식단 데이터를 크롤링**하고, JS
 pip install -r requirements.txt
 ```
 
+### 1-2️⃣ 환경변수 설정
+`.env.example`을 `.env`로 복사한 뒤 `MEAL_INTRANET_URL`에 식단 페이지 기본 주소를 적습니다.
+```bash
+cp .env.example .env
+```
+값이 비어 있으면 `/menu/*` 요청 시 `MEAL_INTRANET_URL 환경변수가 설정되지 않았습니다` 안내가 500 응답으로 나옵니다.
+
 ### 2️⃣ 서버 실행
 ```commandline
 uvicorn main:app --reload

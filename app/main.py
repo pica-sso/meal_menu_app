@@ -3,7 +3,30 @@ import datetime
 import requests
 from bs4 import BeautifulSoup
 
+try:
+    from dotenv import load_dotenv
+except ImportError:  # python-dotenv 없이도 동작하도록
+    load_dotenv = None
+
+if load_dotenv:
+    # 저장소 루트의 .env 와 실행 위치의 .env 를 함께 읽는다
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
+    load_dotenv()
+
 APP_ICON = os.path.join(os.path.dirname(__file__), "icons", 'lunch-time.png')
+
+MENU_PATH = "/app/service/carte/view/detail"
+
+
+def build_menu_url(year, week):
+    """식단 페이지 주소를 환경변수(MEAL_INTRANET_URL)로부터 만든다."""
+    base = os.getenv("MEAL_INTRANET_URL", "").strip().rstrip("/")
+    if not base:
+        raise RuntimeError(
+            "MEAL_INTRANET_URL 환경변수가 설정되지 않았습니다. "
+            ".env.example을 참고해 실행 환경에 식단 페이지 기본 주소를 지정하세요."
+        )
+    return f"{base}{MENU_PATH}?plant=S&year={year}&week={week}"
 
 
 class LUNCH:
@@ -19,7 +42,7 @@ class LUNCH:
         print(today)
         self.week_day = self.day_list[today.weekday()]
         week_num = today.isocalendar()[1]
-        site_url = f"https://menu.example.com/app/service/carte/view/detail?plant=S&year={today.year}&week={week_num+add_week}"
+        site_url = build_menu_url(today.year, week_num + add_week)
         print(f"[INFO] Site URL : {site_url}")
         return site_url
 
@@ -146,7 +169,12 @@ class LUNCH:
 
 if __name__ == '__main__':
     lu = LUNCH()
-    site_url = lu.find_ww(0)
+    try:
+        site_url = lu.find_ww(0)
+    except RuntimeError as err:
+        print(f"[CONFIG ERROR] {err}")
+        os.system("pause")
+        raise SystemExit(1)
     menu = lu.open_site(url=site_url)
     menu_data = lu.make_menu_dict(menu)
 

@@ -1,9 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from menu_scraper import LunchScraper
 import uvicorn
 
 app = FastAPI()
 scraper = LunchScraper()
+
+
+def get_site_url():
+    """식단 페이지 주소를 만든다. 설정이 비어 있으면 안내 메시지를 담아 500으로 응답한다."""
+    try:
+        return scraper.find_ww(0)
+    except RuntimeError as err:
+        raise HTTPException(status_code=500, detail=str(err))
+
 
 @app.get("/")
 def read_root():
@@ -14,7 +23,7 @@ def read_root():
 def get_week_menu():
     """이번 주 전체 메뉴 조회"""
     print("[DEBUG] /menu/week 요청 받음")  # 요청이 왔는지 확인
-    site_url = scraper.find_ww(0)
+    site_url = get_site_url()
     print(f"[DEBUG] Fetching weekly menu from: {site_url}")
     menu = scraper.open_site(site_url)
     week_menu = scraper.make_menu_dict(menu)
@@ -28,7 +37,7 @@ def get_day_menu(day: str):
     예: /menu/day/월, /menu/day/TUE
     """
     print(f"[DEBUG] /menu/day/{day} 요청 받음")  # 요청이 정상적으로 왔는지 확인
-    site_url = scraper.find_ww(0)
+    site_url = get_site_url()
     print(f"[DEBUG] Fetching daily menu from: {site_url}")
     menu = scraper.open_site(site_url)
     menu_dict = scraper.make_menu_dict(menu)
